@@ -59,10 +59,6 @@
 
   .float { position: fixed; bottom: -40px; pointer-events: none; animation: rise 6s linear forwards; }
   @keyframes rise { to { transform: translateY(-115vh) rotate(30deg); opacity: 0; } }
-  body.music .screen { padding-top: 116px; }
-  body.music .book { width: min(78vw, 340px, 31vh); margin: 10px 0 6px; }
-  body.music .page .inside { font-size: min(1.1rem, 1.9vh) !important; padding: 8px !important; }
-  body.music .page .inside ~ img, body.music .page .heart { font-size: 2rem !important; }
 </style>
 </head>
 <body>
@@ -93,7 +89,7 @@
   </div>
 </section>
 
-<div id="player" style="position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:12"></div>
+<audio id="song" src="music.mp3" loop preload="auto"></audio>
 
 <div id="thanks" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:15;background:#0b0b22ee;align-items:center;justify-content:center;font-size:clamp(2.5rem,13vw,4.5rem);cursor:pointer;flex-direction:column;padding:20px">Salamat pogi 😎<span style="font-family:Poppins,sans-serif;font-size:1.1rem;margin-top:24px;background:#fff;color:#2e9e5b;border-radius:14px;padding:12px 18px">✅ was sent to him</span></div>
 
@@ -101,15 +97,14 @@
   // ========== EDIT THIS PART ==========
   const WORDS = ["HAPPY", "BIRTHDAY", "DEBORAH", "MAREESE", "CALLAGAN", "NARAG", "❤"];
   const PHOTOS = [
-    { file: "11.jpg", caption: "Sweet memories ✨" },
+    { file: "11111.webp", caption: "Sweet memories ✨" },
     { file: "22.jpg", caption: "That beautiful smile 😊" },
     { file: "33.jpg", caption: "Good times together 🥳" },
-    { file: "44.jpg", caption: "Forever grateful 💕" },
-    { file: "55.jpg", caption: "Cheers to another year 🎂" }
+    { file: "45.jpg", caption: "Forever grateful 💕" },
+    { file: "pat.png", caption: "Cheers to another year 🎂" }
   ];
   const LAST_PAGE = "Naragsak a Panagkasangay, Deborah! Sapay koma ta maited kenka ti amin a ragsak ken bendision nga karbengam, ket laglagipem nga addaak latta ditoy no kasapulam ti maysa a gayyem. HAHAHAHAHAHAHA<br><br>- BestFriendmo 🥹";
-  const SONG_ID = "VRpzJabYlQQ"; // YouTube: One Direction - 18 (Audio)
-  const CHORUS_AT = 55;          // start time in seconds, change if needed
+  const START_AT = 0; // start the song at this second, for example 55
   // ====================================
 
   const $ = id => document.getElementById(id);
@@ -259,13 +254,15 @@
   $("open").onclick = () => { setMusic(true); play(); };
   $("replay").onclick = play;
 
-  // Background music: official YouTube player, stays visible at the top
+  // Background music: put your music.mp3 beside index.html
+  const song = $("song");
   function setMusic(on) {
-    $("player").innerHTML = on ? `<iframe width="200" height="113" style="border:0;border-radius:12px" title="18 by One Direction" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/${SONG_ID}?start=${CHORUS_AT}&autoplay=1&playsinline=1&loop=1&playlist=${SONG_ID}"></iframe>` : "";
+    if (on) song.play().catch(() => $("music").textContent = "🎵 MUSIC");
+    else song.pause();
     $("music").textContent = on ? "⏹ MUSIC" : "🎵 MUSIC";
-    document.body.classList.toggle("music", on);
   }
-  $("music").onclick = () => setMusic(!$("player").firstChild);
+  song.addEventListener("loadedmetadata", () => song.currentTime = START_AT, { once: true });
+  $("music").onclick = () => setMusic(song.paused);
 </script>
 </body>
 </html>
